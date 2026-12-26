@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Островные земли — генератор карт для настольных игр</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="21" fill="#efe4cc" stroke="#1b3044" stroke-width="2"/>
+        <path d="M10 27c4-6 8-9 12-9s8 3 12 9" fill="none" stroke="#1b3044" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <path d="M22 8l4.5 10.5L22 24l-4.5-5.5z" fill="#c65a3f" stroke="#1b3044" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="22" cy="18" r="2.2" fill="#f3d58b"/>
+      </svg>
+      <div>
+        <h1>Островные земли</h1>
+        <p>Генератор карт для настольных игр</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-quiet" id="btnHelp" type="button">Как пользоваться</button>
+      <button class="btn" id="btnPng" type="button">Скачать PNG</button>
+      <button class="btn" id="btnCsv" type="button">Легенда CSV</button>
+      <button class="btn" id="btnSave" type="button">Сохранить проект</button>
+      <label class="btn" for="fileLoad" tabindex="0">Открыть проект<input id="fileLoad" type="file" accept=".json,application/json" hidden></label>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="panel" aria-label="Настройки генерации">
+      <div class="panel-scroll">
+        <section class="group">
+          <h2><span>1</span>Мир</h2>
+          <div class="field two">
+            <label for="width">Ширина, клеток</label>
+            <label for="height">Высота, клеток</label>
+            <input id="width" type="number" min="16" max="120" step="1" value="56">
+            <input id="height" type="number" min="16" max="120" step="1" value="40">
+          </div>
+          <div class="field">
+            <label for="islands">Количество островов <b id="islandsValue">7</b></label>
+            <input id="islands" type="range" min="1" max="24" step="1" value="7">
+          </div>
+          <div class="field">
+            <label for="avgSize">Средний размер острова <b id="avgSizeValue">7</b></label>
+            <input id="avgSize" type="range" min="1" max="10" step="1" value="7">
+          </div>
+          <div class="field">
+            <label for="sea">Занятость моря <b id="seaValue">62%</b></label>
+            <input id="sea" type="range" min="30" max="85" step="1" value="62">
+          </div>
+          <div class="field">
+            <label for="seed">Случайное зерно (seed)</label>
+            <div class="seed-row">
+              <input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+              <button class="btn btn-small" id="btnDice" type="button" title="Новое случайное зерно">🎲</button>
+            </div>
+            <p class="hint">Введите зерно и нажмите Enter, чтобы получить ту же карту. Кнопка «Сгенерировать карту» всегда создаёт новую случайную карту.</p>
+          </div>
+          <button class="btn btn-primary btn-wide" id="btnGenerate" type="button">Сгенерировать карту</button>
+        </section>
+
+        <section class="group">
+          <h2><span>2</span>Сетка и движение</h2>
+          <div class="field">
+            <label for="gridMode">Форма клеток</label>
+            <select id="gridMode">
+              <option value="square">Квадраты</option>
+              <option value="hex">Шестиугольники</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cellSize">Размер клетки <b id="cellSizeValue">18 px</b></label>
+            <input id="cellSize" type="range" min="12" max="48" step="2" value="18">
+          </div>
+          <div class="field two">
+            <label for="cellMeters">Клетка, км</label>
+            <label for="cellDays">Клетка, дней</label>
+            <input id="cellMeters" type="number" min="0.5" max="500" step="0.5" value="5">
+            <input id="cellDays" type="number" min="0.5" max="30" step="0.5" value="1">
+          </div>
+          <div class="field">
+            <label for="islandRule">Вход на чужой остров</label>
+            <select id="islandRule">
+              <option value="x2">Затруднён (×2)</option>
+              <option value="x1">Обычный</option>
+              <option value="x3">Только с проводником (×3)</option>
+            </select>
+          </div>
+          <label class="check"><input id="routeEight" type="checkbox" checked> Маршрут по 8 направлениям (диагональ тоже +1)</label>
+          <label class="check"><input id="showCoords" type="checkbox"> Показывать координаты клеток</label>
+        </section>
+
+        <section class="group">
+          <h2><span>3</span>Слои карты</h2>
+          <label class="check"><input id="showGrid" type="checkbox" checked> Сетка</label>
+          <label class="check"><input id="showNumbers" type="checkbox" checked> Стоимость входа в клетку</label>
+          <label class="check"><input id="showFeatures" type="checkbox" checked> Особые места (якорь, портал, лагерь, подземелье)</label>
+          <label class="check"><input id="showSettlements" type="checkbox" checked> Города и деревни</label>
+          <label class="check"><input id="showRoads" type="checkbox" checked> Дороги между поселениями</label>
+          <label class="check"><input id="showLabels" type="checkbox" checked> Названия земель и поселений</label>
+          <label class="check"><input id="showRoute" type="checkbox" checked> Линия маршрута</label>
+          <label class="check"><input id="showWrecks" type="checkbox" checked> Метки крушений (правый клик)</label>
+          <label class="check"><input id="showCompass" type="checkbox" checked> Компас и масштаб</label>
+          <button class="btn btn-quiet btn-small" id="btnResetMarks" type="button">Сбросить метки крушений</button>
+        </section>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="map-area" id="mapArea">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="map" aria-label="Карта островов"></canvas>
+        </div>
+        <div class="statusbar" id="statusbar">Загрузка…</div>
+      </div>
+
+      <section class="bottom" aria-label="Планировщик маршрута">
+        <div class="planner">
+          <div class="planner-head">
+            <h2>Планировщик маршрута</h2>
+            <span class="badge" id="routeBadge">маршрут не задан</span>
+          </div>
+          <p class="hint">Кликните по клетке на карте — она станет началом (A). Второй клик — цель (B). Клик по A или B снимает точку. Наведите курсор на клетку, чтобы увидеть путь и стоимость.</p>
+          <div class="points">
+            <div class="point point-a"><i>A</i><div><small>Откуда</small><span id="pointA">не выбрано</span></div></div>
+            <div class="point point-b"><i>B</i><div><small>Куда</small><span id="pointB">не выбрано</span></div></div>
+          </div>
+          <div class="summary" id="summary">
+            <div class="sum-cell"><small>Стоимость пути</small><strong id="sumCost">—</strong><em>клеток движения</em></div>
+            <div class="sum-cell"><small>Расстояние</small><strong id="sumKm">—</strong><em id="sumKmNote">по прямой</em></div>
+            <div class="sum-cell"><small>Время в пути</small><strong id="sumDays">—</strong><em id="sumDaysNote">дней</em></div>
+          </div>
+          <div class="planner-actions">
+            <button class="btn btn-small btn-primary" id="btnRoute" type="button">Построить маршрут</button>
+            <button class="btn btn-small" id="btnClearRoute" type="button">Очистить</button>
+          </div>
+          <div class="mappanel-narrow" aria-label="Стоимость клеток">
+            <h3>Цена входа в клетку</h3>
+            <div class="legend-chips" id="legendChips"></div>
+            <div class="settle-panel" aria-label="Города и деревни">
+              <h3>Города и деревни</h3>
+              <div class="settle-scroll" id="settleListNarrow"></div>
+            </div>
+            <div class="log" id="logNarrow" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="mappanel">
+          <div class="mp-tabs" role="tablist" aria-label="Панель карты">
+            <button class="mp-tab is-active" id="tabLegend" type="button" role="tab" aria-selected="true" aria-controls="paneLegend">Местность</button>
+            <button class="mp-tab" id="tabSettle" type="button" role="tab" aria-selected="false" aria-controls="paneSettle">Города и деревни <small id="settleTabCount"></small></button>
+          </div>
+          <div class="mp-pane" id="paneLegend" role="tabpanel" aria-labelledby="tabLegend">
+            <table class="legend-table" aria-label="Стоимость клеток">
+              <thead><tr><th>Местность</th><th>Вход</th><th>Цвет</th></tr></thead>
+              <tbody id="legendBody"></tbody>
+            </table>
+          </div>
+          <div class="mp-pane" id="paneSettle" role="tabpanel" aria-labelledby="tabSettle" hidden>
+            <div class="settle-scroll settle-scroll-wide" id="settleList"></div>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="modal-close" id="btnHelpClose" type="button" aria-label="Закрыть">×</button>
+      <h2 id="helpTitle">Как пользоваться картой</h2>
+      <ol class="help-list">
+        <li><b>Сгенерируйте мир.</b> Задайте размер в клетках, число островов, их средний размер и занятость моря. Seed сохраняет карту — запишите его, чтобы вернуться к ней позже.</li>
+        <li><b>Выберите клетку и цену входа.</b> Пляжи, равнины и степь стоят 1, леса и холмы — 2, болота и джунгли — 3, горы — 4. Отмель — 2, море — 3, глубина — 4. Вход на остров, отличный от начального, умножается по правилу из настроек.</li>
+        <li><b>Стройте маршрут.</b> Первый клик ставит точку A, второй — B. Путь и его стоимость считаются алгоритмом Дейкстры по 4 или 8 направлениям (для гексов — по 6 соседям). Наведите курсор на любую клетку — увидите предпросмотр маршрута и его стоимость.</li>
+        <li><b>Города, деревни и дороги.</b> На крупных островах стоят 2–3 города (на маленьких — 1–2), каждый занимает 2–4 клетки и обнесён стеной; между ними разбросаны деревни размером в одну клетку. И города, и деревни подписаны прямо на карте: город — тёмной плашкой, деревня — светлой пергаментной с золотой точкой, имя деревни подбирается по окружению (Дубрава в лесу, Заречка у реки, Прибрежка на берегу). Города одного острова соединены трактами: дорога выбирает ровные земли, обходит горы, болота и леса, а у рек ищет удобный брод. К деревням, лежащим недалеко от тракта или города, прокладываются подъездные дороги. Клетки поселений заняты застройкой, цена входа в них не рисуется. Слой «Дороги между поселениями» отключает тракты, а «Названия земель и поселений» — подписи. Правая панель: вкладка «Местность» — цены входа, вкладка «Города и деревни» — список поселений.</li>
+        <li><b>Играйте.</b> Правый клик по клетке ставит или снимает метку крушения ⚓. Скачайте PNG для печати, CSV с координатами и природой клеток или сохраните проект в JSON, чтобы продолжить позже.</li>
+      </ol>
+      <h3>Горячие клавиши</h3>
+      <ul class="help-list keys">
+        <li><kbd>G</kbd> — новая карта</li>
+        <li><kbd>R</kbd> — построить маршрут, <kbd>Esc</kbd> — снять маршрут и выделение</li>
+        <li><kbd>+</kbd> / <kbd>−</kbd> — размер клеток (масштаб карты)</li>
+        <li>Колесо мыши — прокрутка карты, <kbd>Ctrl</kbd>+колесо — масштаб</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="js/util.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/pathfinding.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
