@@ -1,0 +1,62 @@
+{
+  "name": "maps-dnd",
+  "productName": "Maps DND",
+  "version": "1.0.0",
+  "description": "Генератор карт для настольных игр D&D",
+  "main": "main.js",
+  "author": "dimplot033-sys",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.dimplot.mapsdnd",
+    "productName": "Maps DND",
+    "copyright": "Maps DND",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "styles.css",
+      "README.md",
+      "js/**/*",
+      "!dist/**",
+      "!.git/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Maps DND",
+      "artifactName": "Maps-DND-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Maps-DND-Portable-${version}.exe"
+    }
+  }
+}
